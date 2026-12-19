@@ -2,8 +2,8 @@
 
 | Phase | Scope | Status |
 |---|---|---|
-| 1 | Foundation, event CLI, PostgreSQL configuration, unit tests | Implemented; database runtime pending |
-| 2 | Historical import and idempotent PostgreSQL ingestion | Planned |
+| 1 | Foundation, event CLI, PostgreSQL configuration, unit tests | Published |
+| 2 | Historical import and idempotent PostgreSQL ingestion | Synthetic loader implemented; live DB verification and historical import pending |
 | 3 | Airflow and object storage | Planned |
 | 4 | Kafka streaming | Planned |
 | 5 | PySpark batch and streaming | Planned |
