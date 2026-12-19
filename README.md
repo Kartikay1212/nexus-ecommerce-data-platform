@@ -1,15 +1,20 @@
 # NEXUS — Real-Time E-Commerce Data Platform
 
-A local-first data engineering platform for e-commerce transactions and events. The project will combine batch ingestion, real-time streaming, distributed processing and analytical data modelling.
+Local-first e-commerce data engineering platform with planned batch and streaming paths.
 
-## Development status
+## Phase 1 — Foundation
 
-Phase 1: project foundation. Components are added and verified incrementally; cloud services and streaming are planned.
+Deterministic synthetic order events, PostgreSQL development configuration, Python packaging and unit tests. Kafka, Spark, Airflow, object storage, dbt, Snowflake and dashboards are planned.
 
-## Target architecture
+## Quick start
 
-Historical files and APIs → Airflow → object storage → Spark → warehouse → dbt → BI.
+```bash
+python -m pip install -e .
+python -m unittest discover -s tests -v
+python -m nexus generate --count 1000 --seed 42 --output data/raw/orders.jsonl
+cp .env.example .env
+# Replace the example password before starting PostgreSQL.
+docker compose up -d postgres
+```
 
-Synthetic live events → Kafka → Spark Structured Streaming → curated storage.
-
-Local development uses PostgreSQL and Docker before introducing paid cloud services. Generated data and credentials stay out of Git.
+Database execution requires Docker Compose v2. Generated data and credentials are excluded from Git. See [architecture](docs/architecture.md) and [roadmap](docs/roadmap.md).
