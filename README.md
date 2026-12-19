@@ -8,7 +8,7 @@ Synthetic JSONL events are validated and loaded transactionally into PostgreSQL.
 
 ## System architecture
 
-Solid lines represent the implemented ingestion path and newly added batch orchestration code. Dashed lines represent planned components.
+Solid lines represent implemented ingestion, batch orchestration and Kafka code; runtime verification varies by component. Dashed lines represent planned components.
 
 ```mermaid
 flowchart TD
@@ -20,7 +20,10 @@ flowchart TD
     A[Airflow daily DAG] --> E
     E --> S[(S3-compatible raw archive)]
     S --> V
-    E -.-> K[Kafka]
+    E --> K[Kafka]
+    K --> KC[Python consumer]
+    KC -->|Valid| P
+    KC -->|Invalid| DLQ[Dead-letter topic]
     K -.-> SP[Spark Structured Streaming]
     P -.-> B[Spark batch processing]
     SP -.-> W[Analytical warehouse]
@@ -28,7 +31,7 @@ flowchart TD
     W -.-> D[dbt models and tests]
     D -.-> BI[BI dashboard]
     classDef planned stroke-dasharray: 5 5
-    class K,SP,B,W,D,BI planned
+    class SP,B,W,D,BI planned
 ```
 
 ## Ingestion reliability
@@ -47,6 +50,10 @@ flowchart LR
 ## Phase 3 — batch orchestration
 
 The daily Airflow DAG generates replayable events, archives them under date and checksum keys, verifies object integrity and loads PostgreSQL. See [batch orchestration](docs/batch-orchestration.md) for the workflow diagram and setup. Runtime verification of Airflow and object storage is pending.
+
+## Phase 4 — Kafka streaming
+
+Python producer and PostgreSQL consumer code are implemented, with acknowledged publishing, manual offset commits and a dead-letter topic. A local manual Kafka message round trip succeeded; automated streaming execution remains pending. See [streaming setup and workflow](docs/streaming.md).
 
 ## Quick start
 
@@ -72,4 +79,4 @@ The ingestion loader reports counts and overwrites its quarantine file each run;
 
 The Phase 2 CI workflow passed, including a disposable PostgreSQL service testing event replay, historical inserts and updates, and transaction rollback. Check [Actions](https://github.com/Kartikay1212/nexus-ecommerce-data-platform/actions) for execution results. Full historical dataset processing is not yet verified.
 
-See [architecture](docs/architecture.md) and [roadmap](docs/roadmap.md). Kafka, Spark, dbt, Snowflake and dashboards remain planned.
+See [architecture](docs/architecture.md) and [roadmap](docs/roadmap.md). Spark, dbt, Snowflake and dashboards remain planned.
