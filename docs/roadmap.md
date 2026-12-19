@@ -2,9 +2,9 @@
 
 | Phase | Scope | Status |
 |---|---|---|
-| 1 | Foundation, event CLI, PostgreSQL configuration, unit tests | Published; prior CI passed |
-| 2 | Historical import and idempotent PostgreSQL ingestion | Synthetic and Olist orders loaders implemented; integration CI and full dataset run pending |
-| 3 | Airflow and object storage | Planned |
+| 1 | Foundation | Published; CI passed |
+| 2 | Historical import and idempotent PostgreSQL ingestion | Integration CI passed; full Olist dataset run pending |
+| 3 | Airflow and object storage | DAG and archive code implemented; runtime verification pending |
 | 4 | Kafka streaming | Planned |
 | 5 | PySpark batch and streaming | Planned |
 | 6 | Dimensional warehouse | Planned |

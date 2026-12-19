@@ -6,6 +6,48 @@ Local-first e-commerce data engineering platform with planned batch and streamin
 
 Synthetic JSONL events are validated and loaded transactionally into PostgreSQL. Invalid events are quarantined; replayed event IDs are ignored. Historical Olist orders are merged by order ID, updating only changed payloads. This is a snapshot merge, not CDC: the source CSV is scanned in full and absent rows are not deleted. Historical timestamps retain source-local wall time; synthetic events use UTC. Historical and synthetic records remain separate.
 
+## System architecture
+
+Solid lines represent the implemented ingestion path and newly added batch orchestration code. Dashed lines represent planned components.
+
+```mermaid
+flowchart TD
+    O[Olist historical CSV] --> H[Historical snapshot merge]
+    E[Synthetic order generator] --> V[Event validation]
+    V -->|Valid| P[(PostgreSQL raw)]
+    V -->|Invalid| Q[Quarantine JSONL]
+    H --> P
+    A[Airflow daily DAG] --> E
+    E --> S[(S3-compatible raw archive)]
+    S --> V
+    E -.-> K[Kafka]
+    K -.-> SP[Spark Structured Streaming]
+    P -.-> B[Spark batch processing]
+    SP -.-> W[Analytical warehouse]
+    B -.-> W
+    W -.-> D[dbt models and tests]
+    D -.-> BI[BI dashboard]
+    classDef planned stroke-dasharray: 5 5
+    class K,SP,B,W,D,BI planned
+```
+
+## Ingestion reliability
+
+```mermaid
+flowchart LR
+    I[Input] --> C{Valid contract?}
+    C -->|No| Q[Quarantine]
+    C -->|Yes| T[Database transaction]
+    T --> U{Event ID exists?}
+    U -->|Yes| D[Ignore replay]
+    U -->|No| N[Insert event]
+    T -->|Database error| R[Rollback]
+```
+
+## Phase 3 — batch orchestration
+
+The daily Airflow DAG generates replayable events, archives them under date and checksum keys, verifies object integrity and loads PostgreSQL. See [batch orchestration](docs/batch-orchestration.md) for the workflow diagram and setup. Runtime verification of Airflow and object storage is pending.
+
 ## Quick start
 
 ```bash
@@ -28,6 +70,6 @@ The ingestion loader reports counts and overwrites its quarantine file each run;
 
 ## Verification
 
-The previous unit-test workflow passed. The new CI workflow adds a disposable PostgreSQL service to test event replay, historical inserts and updates, and transaction rollback. Check [Actions](https://github.com/Kartikay1212/nexus-ecommerce-data-platform/actions) for execution results. Full historical dataset processing is not yet verified.
+The Phase 2 CI workflow passed, including a disposable PostgreSQL service testing event replay, historical inserts and updates, and transaction rollback. Check [Actions](https://github.com/Kartikay1212/nexus-ecommerce-data-platform/actions) for execution results. Full historical dataset processing is not yet verified.
 
-See [architecture](docs/architecture.md) and [roadmap](docs/roadmap.md). Kafka, Spark, Airflow, object storage, dbt, Snowflake and dashboards remain planned.
+See [architecture](docs/architecture.md) and [roadmap](docs/roadmap.md). Kafka, Spark, dbt, Snowflake and dashboards remain planned.
