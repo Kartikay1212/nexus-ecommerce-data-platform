@@ -17,7 +17,7 @@ flowchart TD
 
 ## Local smoke test
 
-A broker running in a Docker container named nexus-kafka, with host port 9092, is required. The manual console producer-to-consumer test has been demonstrated on a local Mac; the automated code still requires live verification.
+A broker running in a Docker container named nexus-kafka, with host port 9092, is required. The manual console round trip and Python producer-to-console-consumer smoke test have succeeded on a local Mac. Live automated database consumption remains pending.
 
 ```bash
 python -m pip install -e . -r requirements-streaming.txt
@@ -45,3 +45,7 @@ The earlier manual demo message does not satisfy the complete order event contra
 The sink uses at-least-once processing, not end-to-end exactly-once. If a crash occurs after the database commit but before the Kafka offset commit, replay is safe because event IDs are unique. DLQ publication can repeat in the same failure window; the original topic, partition and offset identify the rejected record. Producer idempotence protects retries within a producer session, not repeated runs. To replay a generated batch, reuse the reported --start value and seed.
 
 Unit tests use mocks for failure paths. Live automated Kafka-to-PostgreSQL verification remains pending.
+
+## Local execution results
+
+See [actual execution evidence](execution/kafka-local-2026-12-21.md) and the reusable producer script at `scripts/kafka-produce.sh`.
