@@ -81,4 +81,4 @@ The observed global ordering differs from event-time ordering, consistent with a
 - New records observed: 10
 - Missing in this sample: 0
 
-This is a ten-event functional smoke test, not a throughput benchmark or evidence of production reliability. PostgreSQL streaming sink and DLQ delivery have not yet been verified against the running broker. The Phase 4 GitHub Actions workflow succeeded: [run 50533130654](https://github.com/Kartikay1212/nexus-ecommerce-data-platform/actions/runs/50533130654).
+This is a ten-event functional smoke test, not a throughput benchmark or evidence of production reliability. At this initial smoke-test milestone, the PostgreSQL sink and DLQ were not yet tested; subsequent [integration and replay verification](kafka-postgres-replay.md) passed. The Phase 4 GitHub Actions workflow succeeded: [run 50533130654](https://github.com/Kartikay1212/nexus-ecommerce-data-platform/actions/runs/50533130654).

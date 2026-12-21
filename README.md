@@ -53,7 +53,7 @@ The daily Airflow DAG generates replayable events, archives them under date and 
 
 ## Phase 4 — Kafka streaming
 
-Python producer and PostgreSQL consumer code are implemented, with acknowledged publishing, manual offset commits and a dead-letter topic. Local manual and automated Python-to-Kafka-to-console-consumer smoke tests succeeded. The automated PostgreSQL sink and dead-letter delivery still require live verification. See [streaming setup and workflow](docs/streaming.md).
+Python producer and PostgreSQL consumer code are implemented, with acknowledged publishing, manual offset commits and a dead-letter topic. Local manual and automated Python-to-Kafka-to-console-consumer smoke tests succeeded. Live PostgreSQL ingestion, independent dead-letter retrieval and deterministic replay have also passed: 21 messages handled, 10 unique rows stored, 10 duplicates ignored and one incompatible event isolated. See [streaming setup and workflow](docs/streaming.md).
 
 ## Local execution evidence
 
@@ -62,6 +62,12 @@ On 21 December 2026, a ten-event Python batch was acknowledged by Kafka and all 
 ![Kafka local smoke test](assets/kafka-smoke-test.svg)
 
 See [sanitized execution logs and reproducible commands](docs/execution/kafka-local-2026-12-21.md). Run `bash scripts/kafka-produce.sh 10` after completing local broker and Python setup.
+
+### End-to-end streaming verification
+
+![Kafka integration and replay results](assets/kafka-integration-results.svg)
+
+See [integration, troubleshooting and replay evidence](docs/execution/kafka-postgres-replay.md). The local functional test is complete; production-scale performance and crash recovery are not established.
 
 ## Quick start
 
